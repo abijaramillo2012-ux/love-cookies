@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Cookie | Dulzura Artesanal</title>
+    <!-- Tailwind CSS para diseño moderno y ultra responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cookie: {
+                            crema: '#FFFDF9',
+                            principal: '#D4A373',
+                            secundario: '#FAEDCD',
+                            texto: '#604435',
+                            rosa: '#FFCAD4',
+                            verdeWA: '#25D366',
+                        }
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FFFDF9;
+            color: #604435;
+        }
+        h1, h2, h3, .logo-text {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animación de flotado suave para galletas */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        /* Transición de cambio de pestaña */
+        .page-transition {
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cookie-rosa selection:text-cookie-texto overflow-x-hidden">
+
+    <!-- MENÚ DE NAVEGACIÓN SUPERIOR -->
+    <header class="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo interactivo -->
+            <button onclick="navigateTo('inicio')" class="flex items-center gap-2 group focus:outline-none">
+                <span class="text-3xl text-cookie-principal group-hover:rotate-12 transition-transform duration-300">
+                    <i class="fas fa-cookie-bite"></i>
+                </span>
+                <span class="logo-text text-2xl font-bold text-cookie-texto tracking-wide group-hover:text-cookie-principal transition-colors">
+                    Love Cookie
+                </span>
+            </button>
+
+            <!-- Menú de enlaces -->
+            <nav class="hidden md:flex items-center gap-1">
+                <button onclick="navigateTo('inicio')" id="nav-inicio" class="px-4 py-2 rounded-full font-medium transition-all duration-300 hover:bg-cookie-rosa hover:text-white text-cookie-principal bg-cookie-secundario/50">
+                    Inicio
+                </button>
+                <button onclick="navigateTo('nosotros')" id="nav-nosotros" class="px-4 py-2 rounded-full font-medium transition-all duration-300 hover:bg-cookie-rosa hover:text-white text-cookie-texto">
+                    Nosotros
+                </button>
+                <button onclick="navigateTo('coleccion')" id="nav-coleccion" class="px-4 py-2 rounded-full font-medium transition-all duration-300 hover:bg-cookie-rosa hover:text-white text-cookie-texto flex items-center gap-1">
+                    <i class="fas fa-star text-xs animate-bounce"></i> Colección
+                </button>
+                <button onclick="navigateTo('contacto')" id="nav-contacto" class="px-4 py-2 rounded-full font-medium transition-all duration-300 hover:bg-cookie-rosa hover:text-white text-cookie-texto">
+                    Contacto
+                </button>
+            </nav>
+
+            <!-- Botón del menú móvil -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-2xl text-cookie-texto focus:outline-none p-2">
+                <i id="mobile-menu-icon" class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-cookie-secundario/30 px-6 py-4 flex flex-col gap-3 transition-all">
+            <button onclick="navigateTo('inicio'); toggleMobileMenu()" class="text-left py-2 font-medium text-cookie-texto hover:text-cookie-principal">Inicio</button>
+            <button onclick="navigateTo('nosotros'); toggleMobileMenu()" class="text-left py-2 font-medium text-cookie-texto hover:text-cookie-principal">Nosotros</button>
+            <button onclick="navigateTo('coleccion'); toggleMobileMenu()" class="text-left py-2 font-medium text-cookie-principal font-semibold flex items-center gap-1"><i class="fas fa-star text-xs"></i> Colección (Menú)</button>
+            <button onclick="navigateTo('contacto'); toggleMobileMenu()" class="text-left py-2 font-medium text-cookie-texto hover:text-cookie-principal">Contacto</button>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION SYSTEM -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-cookie-texto text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3">
+        <span class="text-cookie-rosa text-xl"><i class="fas fa-heart animate-pulse"></i></span>
+        <span id="toast-message" class="font-medium text-sm">¡Mensaje enviado con éxito!</span>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINERS WITH SPA ROUTING -->
+    <main class="flex-grow pt-20">
+
+        <!-- PÁGINA: INICIO -->
+        <div id="page-inicio" class="page-transition">
+            <section class="min-h-[85vh] flex items-center px-6 lg:px-16 bg-gradient-to-br from-[#FFFDF9] via-[#FFFBF4] to-[#FAEDCD]/40">
+                <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-12">
+                    
+                    <!-- Copy -->
+                    <div class="space-y-6 text-center lg:text-left">
+                        <span class="inline-block px-4 py-1.5 bg-cookie-rosa/40 text-cookie-texto font-semibold text-xs uppercase tracking-widest rounded-full">
+                            ✨ Recién horneadas cada mañana
+                        </span>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-cookie-texto leading-tight">
+                            Horneadas con <span class="text-cookie-principal relative inline-block">Amor<span class="absolute left-0 bottom-1 w-full h-2 bg-cookie-rosa -z-10 rounded"></span></span>,<br> listadas para disfrutar.
+                        </h1>
+                        <p class="text-lg text-[#8c7265] max-w-lg mx-auto lg:mx-0 font-light">
+                            Descubre el sabor unique de nuestras galletas artesanales hechas con los ingredientes más selectos, lluvia de chispas y un toque de magia hogareña.
+                        </p>
+                        <div class="pt-4 flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                            <button onclick="navigateTo('coleccion')" class="px-8 py-4 bg-cookie-principal hover:bg-cookie-texto text-white font-semibold text-lg rounded-full shadow-lg shadow-cookie-principal/20 hover:shadow-cookie-texto/20 transition-all duration-300 transform hover:-translate-y-1">
+                                Ver Colección de Galletas <i class="fas fa-cookie ml-2"></i>
+                            </button>
+                            <button onclick="navigateTo('nosotros')" class="px-8 py-4 border-2 border-cookie-principal/30 hover:border-cookie-principal text-cookie-texto hover:bg-cookie-secundario/20 font-semibold text-lg rounded-full transition-all duration-300">
+                                Nuestra Historia
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual elements -->
+                    <div class="relative flex justify-center items-center">
+                        <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-cookie-rosa/30 rounded-full blur-3xl -z-10"></div>
+                        <div class="relative animate-float flex flex-col items-center">
+                            <!-- SVG Galleta decorativa gigante -->
+                            <div class="text-[12rem] sm:text-[16rem] select-none filter drop-shadow-2xl">
+                                🍪
+                            </div>
+                            <span class="absolute -top-4 -right-4 bg-white shadow-md border border-cookie-secundario px-4 py-2 rounded-2xl rotate-12 text-sm font-semibold flex items-center gap-1.5">
+                                ⭐ 5.0 Receta Secreta
+                            </span>
+                            <span class="absolute -bottom-2 -left-6 bg-cookie-secundario shadow-md px-4 py-2 rounded-2xl -rotate-12 text-xs font-medium text-cookie-texto">
+                                💖 100% Hecho a Mano
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- PÁGINA: NOSOTROS -->
+        <div id="page-nosotros" class="hidden page-transition">
+            <section class="py-16 px-6 lg:px-16 bg-white">
+                <div class="max-w-4xl mx-auto text-center space-y-12">
+                    <div class="space-y-4">
+                        <span class="text-cookie-principal font-bold tracking-widest text-sm uppercase">Un rincón lleno de magia</span>
+                        <h2 class="text-4xl lg:text-5xl font-bold text-cookie-texto">Nuestra Historia de Amor</h2>
+                        <div class="w-24 h-1 bg-cookie-rosa mx-auto rounded-full"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left">
+                        <div class="space-y-4">
+                            <p class="text-lg leading-relaxed font-light text-cookie-texto">
+                                En <strong class="font-semibold text-cookie-principal text-xl">Love Cookie</strong>, creemos fielmente que una galleta calientita tiene el poder absoluto de alegrar cualquier corazón y transformar tu día.
+                            </p>
+                            <p class="text-base leading-relaxed text-[#8c7265]">
+                                Todo comenzó en nuestra acogedora cocina familiar, experimentando con texturas, harinas artesanales y los chocolates más puros del mercado. Tras docenas de intentos, logramos la fórmula perfecta: galletas crujientes y doradas en los bordes, pero con un centro tierno, suave y repleto de deliciosos rellenos.
+                            </p>
+                        </div>
+                        <div class="bg-cookie-secundario/40 p-8 rounded-3xl border border-cookie-principal/10 space-y-4">
+                            <h3 class="text-2xl font-semibold text-cookie-texto">Nuestros Compromisos ✨</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-cookie-principal mt-1"><i class="fas fa-check-circle"></i></span>
+                                    <span>Chocolate Premium de origen ético.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-cookie-principal mt-1"><i class="fas fa-check-circle"></i></span>
+                                    <span>Sin conservantes artificiales ni aditivos.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="text-cookie-principal mt-1"><i class="fas fa-check-circle"></i></span>
+                                    <span>Horneadas frescas el mismo día de tu entrega.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PÁGINA: COLECCIÓN / MENÚ -->
+        <div id="page-coleccion" class="hidden page-transition">
+            <section class="py-16 px-6 lg:px-16 bg-gradient-to-b from-[#FFFDF9] to-white">
+                <div class="max-w-7xl mx-auto space-y-12">
+                    
+                    <div class="text-center space-y-3">
+                        <span class="text-cookie-principal font-bold tracking-widest text-sm uppercase">Tentaciones que enamoran</span>
+                        <h2 class="text-4xl lg:text-5xl font-bold text-cookie-texto">Nuestra Hermosa Colección</h2>
+                        <p class="text-sm text-[#8c7265] max-w-md mx-auto">Selecciona tu sabor favorito y haz tu pedido directamente por WhatsApp. ¡Te responderemos de inmediato!</p>
+                    </div>
+
+                    <!-- Grid de 6 Productos -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        
+                        <!-- Producto 1: Chispas de Chocolate -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#F0E6EF] flex items-center justify-center text-8xl relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    🍪
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Clásica
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Chispas de Chocolate</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$2.50</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    La reina indiscutible. Una masa suave de mantequilla dorada, repleta de abundantes chispas de chocolate semi-amargo que se derriten deliciosamente.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Chispas de Chocolate', '$2.50')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Producto 2: Oreo Extreme -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#E2E2E2] flex items-center justify-center relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    <!-- Dibujo inline SVG de la Galleta Oreo -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-28 h-28 drop-shadow-md">
+                                        <!-- Capa de crema de vainilla blanca sobresaliendo un poco abajo -->
+                                        <circle cx="50" cy="53" r="32" fill="#FFFFFF" />
+                                        <rect x="22" y="47" width="56" height="8" rx="4" fill="#FFFFFF" />
+                                        
+                                        <!-- Tapa de Galleta inferior de chocolate oscuro -->
+                                        <circle cx="50" cy="56" r="30" fill="#1C110C" />
+                                        
+                                        <!-- Tapa de Galleta superior de chocolate oscuro -->
+                                        <circle cx="50" cy="46" r="30" fill="#2D1D16" />
+                                        <!-- Patrón concéntrico de la Oreo -->
+                                        <circle cx="50" cy="46" r="25" fill="none" stroke="#1C110C" stroke-width="2.5" stroke-dasharray="4,3" />
+                                        <circle cx="50" cy="46" r="19" fill="none" stroke="#1C110C" stroke-width="1.5" />
+                                        
+                                        <!-- Letras del logo central "OREO" -->
+                                        <text x="50" y="49" font-family="'Fredoka', sans-serif" font-weight="bold" font-size="7.5" fill="#1C110C" text-anchor="middle" letter-spacing="0.5">OREO</text>
+                                        
+                                        <!-- Detalles texturizados de la tapa superior -->
+                                        <circle cx="50" cy="27" r="1.5" fill="#1C110C" />
+                                        <circle cx="50" cy="65" r="1.5" fill="#1C110C" />
+                                        <circle cx="31" cy="46" r="1.5" fill="#1C110C" />
+                                        <circle cx="69" cy="46" r="1.5" fill="#1C110C" />
+                                        <circle cx="37" cy="33" r="1" fill="#1C110C" />
+                                        <circle cx="63" cy="33" r="1" fill="#1C110C" />
+                                        <circle cx="37" cy="59" r="1" fill="#1C110C" />
+                                        <circle cx="63" cy="59" r="1" fill="#1C110C" />
+                                    </svg>
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Especial
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Oreo Cookies & Cream</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$2.75</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    Una irresistible explosión crujiente. Delicada base de vainilla con trozos enteros de galleta Oreo original combinados con chispas de chocolate blanco.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Oreo Cookies & Cream', '$2.75')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Producto 3: Red Velvet Romance -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#FFD3E1] flex items-center justify-center text-8xl relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    ❤️
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Favorito
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Red Velvet Romance</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$3.00</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    Suave y aterciopelada como el amor. Hermosa masa Red Velvet con un toque fino de cacao puro, rellena de un tierno corazón fundido de chocolate blanco belga.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Red Velvet Romance', '$3.00')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Producto 4: Limón Tentación -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#FFF5CC] flex items-center justify-center text-8xl relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    🍋
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Cítrico
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Limón Crinkle</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$2.50</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    Felicidad cítrica en cada bocado. Masa ultra suave con ralladura natural y extracto fresco de limón, espolvoreada con una fina capa nevada de azúcar glass.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Limón Crinkle', '$2.50')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Producto 5: Doble Chocolate -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#E6CCB2] flex items-center justify-center text-8xl relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    🍫
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Intenso
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Doble Chispas Black</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$2.85</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    Para los amantes intensos del chocolate. Masa enriquecida con cacao belga oscuro de excelente calidad y generosas pepitas de chocolate de leche premium.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Doble Chispas Black', '$2.85')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Producto 6: Limón y Arándanos -->
+                        <div class="bg-white rounded-[2rem] overflow-hidden shadow-lg shadow-cookie-principal/5 border border-cookie-secundario/30 flex flex-col group hover:-translate-y-3 hover:shadow-2xl hover:shadow-cookie-principal/15 transition-all duration-300">
+                            <!-- Contenedor Imagen -->
+                            <div class="h-52 bg-[#D8E2DC] flex items-center justify-center relative overflow-hidden">
+                                <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <div class="group-hover:scale-125 group-hover:rotate-12 transition-transform duration-500 select-none">
+                                    <!-- Dibujo inline SVG de Limón + Arándanos -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-28 h-28 drop-shadow-md">
+                                        <!-- Rodaja de Limón de fondo -->
+                                        <circle cx="45" cy="55" r="30" fill="#FAD02C" />
+                                        <circle cx="45" cy="55" r="26" fill="#FFFDF9" />
+                                        <!-- Segmentos de limón -->
+                                        <path d="M45,55 L45,31 A24,24 0 0,1 66,43 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L66,43 A24,24 0 0,1 69,55 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L69,55 A24,24 0 0,1 57,76 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L57,76 A24,24 0 0,1 45,79 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L45,79 A24,24 0 0,1 24,67 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L24,67 A24,24 0 0,1 21,55 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L21,55 A24,24 0 0,1 33,34 Z" fill="#FAD02C" />
+                                        <path d="M45,55 L33,34 A24,24 0 0,1 45,31 Z" fill="#FAD02C" />
+                                        <circle cx="45" cy="55" r="4" fill="#FFFDF9" />
+
+                                        <!-- Arándano 1 (Atrás) -->
+                                        <circle cx="68" cy="68" r="16" fill="#2B3E7A" />
+                                        <path d="M64,56 Q68,60 72,56 Q70,54 64,56 Z" fill="#1E2B58" />
+                                        <circle cx="68" cy="68" r="14" fill="#3D569D" opacity="0.3" />
+
+                                        <!-- Arándano 2 (Adelante) -->
+                                        <circle cx="76" cy="52" r="14" fill="#3F51B5" />
+                                        <path d="M72,41 Q76,45 80,41 Q78,39 72,41 Z" fill="#222F74" />
+                                        <ellipse cx="73" cy="49" rx="11" ry="8" fill="#5C6BC0" opacity="0.3" transform="rotate(-15, 73, 49)" />
+                                    </svg>
+                                </div>
+                                <span class="absolute top-4 right-4 bg-white text-xs font-bold text-cookie-texto px-3 py-1 rounded-full shadow-sm">
+                                    Fusión
+                                </span>
+                            </div>
+                            <!-- Contenido Info -->
+                            <div class="p-6 flex flex-col flex-grow space-y-4">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-xl font-bold text-cookie-texto group-hover:text-cookie-principal transition-colors">Limón & Arándanos</h3>
+                                    <span class="text-2xl font-bold text-cookie-principal">$2.90</span>
+                                </div>
+                                <p class="text-sm text-[#8c7265] leading-relaxed flex-grow">
+                                    Un contraste fresco y mágico. Masa suave de mantequilla impregnada de zumo de limón real con deliciosos arándanos azules deshidratados.
+                                </p>
+                                <button onclick="orderViaWhatsApp('Limón y Arándanos', '$2.90')" class="w-full py-3 bg-cookie-verdeWA hover:bg-[#1ebe57] text-white font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-cookie-verdeWA/20 hover:shadow-lg transition-all duration-300 transform active:scale-95">
+                                    <i class="fab fa-whatsapp text-lg"></i> Pedir por WhatsApp
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PÁGINA: CONTACTO (Modificada idénticamente a la imagen provista) -->
+        <div id="page-contacto" class="hidden page-transition">
+            <section class="py-16 px-6 lg:px-16 bg-[#FFFDF9]">
+                <div class="max-w-6xl mx-auto">
+                    <!-- Contenedor en cuadrícula de dos columnas: Formulario a la izquierda, Info a la derecha -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                        
+                        <!-- Columna Izquierda: Formulario -->
+                        <form onsubmit="handleContactWhatsAppSubmit(event)" class="space-y-6">
+                            <!-- Input Nombre -->
+                            <div class="space-y-1.5">
+                                <label class="text-base font-bold text-cookie-texto">Tu Nombre</label>
+                                <input required id="contact-name" type="text" placeholder="Ej. Sofía Pérez" class="w-full px-5 py-3.5 rounded-2xl border border-cookie-secundario bg-white focus:outline-none focus:ring-2 focus:ring-cookie-principal/40 transition-all text-sm placeholder:text-gray-300">
+                            </div>
+
+                            <!-- Input Correo -->
+                            <div class="space-y-1.5">
+                                <label class="text-base font-bold text-cookie-texto">Correo Electrónico</label>
+                                <input required id="contact-email" type="email" placeholder="ejemplo@gmail.com" class="w-full px-5 py-3.5 rounded-2xl border border-cookie-secundario bg-white focus:outline-none focus:ring-2 focus:ring-cookie-principal/40 transition-all text-sm placeholder:text-gray-300">
+                            </div>
+
+                            <!-- Textarea Cuéntanos Más -->
+                            <div class="space-y-1.5">
+                                <label class="text-base font-bold text-cookie-texto">Cuéntanos más</label>
+                                <textarea required id="contact-message" rows="5" placeholder="Describe tu evento o pedido especial aquí..." class="w-full px-5 py-3.5 rounded-2xl border border-cookie-secundario bg-white focus:outline-none focus:ring-2 focus:ring-cookie-principal/40 transition-all text-sm placeholder:text-gray-300 resize-none"></textarea>
+                            </div>
+
+                            <!-- Botón Enviar Mensaje Dulce -->
+                            <button type="submit" class="w-full py-4 bg-[#D4A373] hover:bg-cookie-texto text-white font-semibold text-lg rounded-2xl transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-2">
+                                Enviar Mensaje Dulce <i class="fas fa-paper-plane text-sm ml-1"></i>
+                            </button>
+                        </form>
+
+                        <!-- Columna Derecha: Datos de Contacto -->
+                        <div class="space-y-8 md:pl-8">
+                            <h3 class="text-3xl font-extrabold text-[#604435] tracking-tight">Datos de Contacto</h3>
+                            
+                            <!-- Listado de datos -->
+                            <div class="space-y-5">
+                                <div class="flex items-center gap-4 text-base md:text-lg text-cookie-texto">
+                                    <span class="text-[#D4A373] text-xl flex items-center justify-center"><i class="fas fa-envelope"></i></span>
+                                    <a href="mailto:abi.jaramillo2012@gmail.com" class="hover:underline transition-all">abi.jaramillo2012@gmail.com</a>
+                                </div>
+                                <div class="flex items-center gap-4 text-base md:text-lg text-cookie-texto">
+                                    <span class="text-[#D4A373] text-xl flex items-center justify-center"><i class="fab fa-whatsapp"></i></span>
+                                    <a href="https://wa.me/593992142844" target="_blank" class="hover:underline transition-all">0992142844</a>
+                                </div>
+                                <div class="flex items-center gap-4 text-base md:text-lg text-cookie-texto">
+                                    <span class="text-[#D4A373] text-xl flex items-center justify-center"><i class="fab fa-instagram"></i></span>
+                                    <a href="https://instagram.com/love.cookies_shop" target="_blank" class="hover:underline transition-all">@love.cookies_shop</a>
+                                </div>
+                            </div>
+
+                            <!-- Card de Horario de Horno -->
+                            <div class="bg-[#FFFDF9] rounded-3xl border-l-4 border-[#D4A373] p-6 shadow-sm space-y-3" style="background-color: #FFFBF4;">
+                                <h4 class="text-lg font-bold text-cookie-texto">Horario de Horno:</h4>
+                                <div class="space-y-2 text-cookie-texto text-sm md:text-base">
+                                    <p class="font-normal">Lunes a Sábados: 08:00 AM - 07:00 PM</p>
+                                    <p class="text-gray-500 text-sm font-light">Pedidos hechos domingos se hornean a primera hora el lunes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA (FOOTER) -->
+    <footer class="bg-cookie-secundario/30 border-t border-cookie-secundario/40 py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6 text-center md:text-left">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl text-cookie-principal"><i class="fas fa-cookie-bite"></i></span>
+                <span class="logo-text text-xl font-bold text-cookie-texto">Love Cookie</span>
+            </div>
+            <p class="text-xs text-[#8c7265] font-light">
+                © 2026 Love Cookie. Horneado artesanalmente con amor en cada detalle. Todos los derechos reservados.
+            </p>
+            <div class="flex gap-4 text-[#8c7265] text-sm">
+                <button onclick="navigateTo('inicio')" class="hover:text-cookie-principal transition-colors">Inicio</button>
+                <button onclick="navigateTo('nosotros')" class="hover:text-cookie-principal transition-colors">Nosotros</button>
+                <button onclick="navigateTo('coleccion')" class="hover:text-cookie-principal transition-colors">Colección</button>
+                <button onclick="navigateTo('contacto')" class="hover:text-cookie-principal transition-colors">Contacto</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- COMPORTAMIENTO INTERACTIVO JS -->
+    <script>
+        // SPA Routing logic
+        function navigateTo(pageId) {
+            // Arreglo con todos los identificadores de páginas
+            const pages = ['inicio', 'nosotros', 'coleccion', 'contacto'];
+            
+            pages.forEach(p => {
+                const pageElement = document.getElementById(`page-${p}`);
+                const navBtn = document.getElementById(`nav-${p}`);
+                
+                if (p === pageId) {
+                    // Mostrar página con efecto de transición
+                    pageElement.classList.remove('hidden');
+                    setTimeout(() => {
+                        pageElement.style.opacity = '1';
+                        pageElement.style.transform = 'translateY(0px)';
+                    }, 50);
+
+                    // Estilo de botón activo
+                    if (navBtn) {
+                        navBtn.className = "px-4 py-2 rounded-full font-medium transition-all duration-300 bg-cookie-secundario/50 text-cookie-principal";
+                    }
+                } else {
+                    // Ocultar página
+                    pageElement.classList.add('hidden');
+                    pageElement.style.opacity = '0';
+                    pageElement.style.transform = 'translateY(10px)';
+
+                    // Estilo de botón inactivo
+                    if (navBtn) {
+                        navBtn.className = "px-4 py-2 rounded-full font-medium transition-all duration-300 hover:bg-cookie-rosa hover:text-white text-cookie-texto";
+                    }
+                }
+            });
+
+            // Subir el scroll automáticamente
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toggle para menú móvil
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.className = "fas fa-times";
+            } else {
+                menu.classList.add('hidden');
+                icon.className = "fas fa-bars";
+            }
+        }
+
+        // Simular pedido directo por WhatsApp (Para cartas de producto)
+        function orderViaWhatsApp(cookieName, price) {
+            const phoneNumber = "593992142844"; // Número de WhatsApp configurado para pedidos directos
+            const msg = `¡Hola, Love Cookie! 🍪 Me encantaría ordenar la deliciosa galleta *${cookieName}* (${price}). ¿Me podrían brindar detalles de envío? Gracias. ✨`;
+            const encodedText = encodeURIComponent(msg);
+            
+            // Abrir link de WhatsApp
+            window.open(`https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedText}`, '_blank');
+            showToast(`Preparando tu pedido de "${cookieName}" en WhatsApp...`);
+        }
+
+        // Manejar el formulario de contacto con redirección instantánea a WhatsApp
+        function handleContactWhatsAppSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('contact-name').value.trim();
+            const email = document.getElementById('contact-email').value.trim();
+            const message = document.getElementById('contact-message').value.trim();
+            
+            const phoneNumber = "593992142844"; // Número de WhatsApp correspondiente (Ecuador)
+            
+            // Estructura del mensaje dulce y profesional para WhatsApp
+            const messageTemplate = `¡Hola, Love Cookie! 💖\n\nMis datos de contacto son:\n*Nombre:* ${name}\n*Correo:* ${email}\n\n*Mensaje:* ${message}`;
+            const encodedText = encodeURIComponent(messageTemplate);
+            
+            // Abrir WhatsApp Web o App Móvil con el mensaje
+            window.open(`https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedText}`, '_blank');
+            
+            // Mostrar notificación visual amigable en la interfaz
+            showToast("✨ ¡Abriendo WhatsApp para enviar tu Mensaje Dulce!");
+            
+            // Limpiar formulario
+            event.target.reset();
+        }
+
+        // Sistema de Notificación Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toastMsg.innerText = message;
+            
+            // Mostrar Toast animadamente
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            // Ocultar después de 4 segundos
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+    </script>
+
+</body>
+</html>
